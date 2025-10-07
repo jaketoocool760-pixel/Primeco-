@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Navy Blue Dashboard</title>
+  <style>
+    :root {
+      --navy: #14213d;
+      --navy-light: #1a2547;
+      --accent: #e0ddd9;
+      --white: #fff;
+      --muted: #a9b8d1;
+    }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--navy);
+      color: var(--white);
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 220px;
+      background: var(--navy-light);
+      height: 100vh;
+      position: fixed;
+      left: 0; top: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 32px 18px 18px 18px;
+      box-sizing: border-box;
+    }
+    .sidebar h2 {
+      margin: 0 0 32px 0;
+      font-size: 1.5rem;
+      letter-spacing: 2px;
+      color: var(--accent);
+    }
+    .sidebar nav {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .sidebar nav a {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 1.1rem;
+      padding: 8px 12px;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+    .sidebar nav a.active, .sidebar nav a:hover {
+      background: var(--accent);
+      color: var(--navy);
+    }
+    .main {
+      margin-left: 240px;
+      padding: 36px 32px;
+      min-height: 100vh;
+      background: var(--navy);
+    }
+    .card {
+      background: var(--navy-light);
+      border-radius: 10px;
+      padding: 28px 24px;
+      margin-bottom: 32px;
+      box-shadow: 0 2px 8px rgba(20,33,61,0.08);
+    }
+    .card h3 {
+      margin-top: 0;
+      color: var(--accent);
+    }
+    @media (max-width: 700px) {
+      .sidebar { width: 100vw; height: auto; position: static; flex-direction: row; padding: 12px; }
+      .main { margin-left: 0; padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="loginOverlay" style="position:fixed;inset:0;z-index:2000;background:rgba(20,33,61,0.98);display:flex;align-items:center;justify-content:center;">
+    <form id="loginForm" style="background:var(--navy-light);padding:36px 32px;border-radius:12px;box-shadow:0 4px 24px rgba(20,33,61,0.18);min-width:320px;display:flex;flex-direction:column;gap:18px;align-items:stretch;">
+      <h2 style="color:var(--accent);margin:0 0 10px 0;text-align:center;">Sign In to PRIMECO</h2>
+      <input id="loginUser" placeholder="Username" style="padding:12px;border-radius:8px;border:1px solid var(--muted);font-size:1rem;" required />
+      <input id="loginPass" type="password" placeholder="Password" style="padding:12px;border-radius:8px;border:1px solid var(--muted);font-size:1rem;" required />
+      <div style="display:flex;gap:18px;align-items:center;justify-content:center;margin-bottom:0;">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:1rem;">
+          <input type="radio" name="loginUserType" id="loginTypeClient" value="Client" checked style="accent-color:var(--accent);" /> Client
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:1rem;">
+          <input type="radio" name="loginUserType" id="loginTypeTeam" value="Primeco Team" style="accent-color:var(--accent);" /> Primeco Team
+        </label>
+      </div>
+      <button type="submit" class="btn" style="margin-top:8px">Sign In</button>
+      <button type="button" id="showSignupBtn" class="btn" style="background:transparent;color:var(--accent);border:1px solid var(--accent);margin-top:0">Sign Up</button>
+      <div id="loginError" style="color:#ef4444;font-size:0.98rem;min-height:18px;text-align:center"></div>
+    </form>
+    <!-- Sign Up overlay -->
+    <form id="signupForm" style="display:none;background:var(--navy-light);padding:36px 32px;border-radius:12px;box-shadow:0 4px 24px rgba(20,33,61,0.18);min-width:320px;flex-direction:column;gap:18px;align-items:stretch;">
+      <h2 style="color:var(--accent);margin:0 0 10px 0;text-align:center;">Create Account</h2>
+      <input id="signupUser" placeholder="Choose a username" style="padding:12px;border-radius:8px;border:1px solid var(--muted);font-size:1rem;" required />
+      <input id="signupPass" type="password" placeholder="Create a password" style="padding:12px;border-radius:8px;border:1px solid var(--muted);font-size:1rem;" required />
+      <div style="display:flex;gap:18px;align-items:center;justify-content:center;margin-bottom:0;">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:1rem;">
+          <input type="radio" name="signupUserType" id="signupTypeClient" value="Client" checked style="accent-color:var(--accent);" /> Client
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:1rem;">
+          <input type="radio" name="signupUserType" id="signupTypeTeam" value="Primeco Team" style="accent-color:var(--accent);" /> Primeco Team
+        </label>
+      </div>
+      <button type="submit" class="btn" style="margin-top:8px">Sign Up</button>
+      <button type="button" id="backToLoginBtn" class="btn" style="background:transparent;color:var(--accent);border:1px solid var(--accent);margin-top:0">Back to Sign In</button>
+      <div id="signupError" style="color:#ef4444;font-size:0.98rem;min-height:18px;text-align:center"></div>
+    </form>
+  </div>
+  <div class="sidebar" id="sidebar" style="display:none">
+    <h2>PRIMECO</h2>
+    <nav id="sidebarNav">
+      <a href="#" data-view="dashboard" class="active">Dashboard</a>
+      <a href="#" data-view="projects">Projects</a>
+      <a href="#" data-view="accounting">Accounting</a>
+      <a href="#" data-view="documents">Documents</a>
+      <a href="#" data-view="settings">Settings</a>
+    </nav>
+    <button id="signOutBtn" class="btn" style="margin-top:32px;background:#ef4444;">Sign Out</button>
+    <div id="onlineUsers" style="margin:18px 0 0 0;padding:12px 0 0 0;border-top:1px solid var(--muted);">
+      <div style="font-size:1.05rem;color:var(--muted);margin-bottom:6px;">Online</div>
+      <ul id="onlineList" style="list-style:none;padding-left:0;margin:0;display:flex;flex-direction:column;gap:6px;"></ul>
+    </div>
+  </div>
+  <div class="main" id="mainContent" style="display:none">
+    <!-- Content will be updated by JS -->
+  </div>
+  <script>
+    // Demo: online users
+    function getCurrentUser() {
+      // Try to get from login/signup form
+      const user = document.getElementById('loginUser').value.trim() || localStorage.getItem('primecoLastUser') || 'You';
+      const userType = document.body.getAttribute('data-user-type') || '';
+      return user ? user + (userType ? ' (' + userType + ')' : '') : 'You';
+    }
+    function renderOnlineUsers() {
+      const list = document.getElementById('onlineList');
+      if (!list) return;
+      // Simulate a few users + current user
+      const demoUsers = [
+        'Alex (Client)',
+        'Morgan (Primeco Team)',
+        'Taylor (Client)'
+      ];
+      const current = getCurrentUser();
+      const users = [current, ...demoUsers.filter(u => u !== current)];
+      list.innerHTML = '';
+      users.forEach(u => {
+        const li = document.createElement('li');
+        li.textContent = u;
+        li.style.color = u === current ? '#22c55e' : 'var(--white)';
+        li.style.fontWeight = u === current ? 'bold' : 'normal';
+        list.appendChild(li);
+      });
+    }
+    // Sign out button logic
+    document.getElementById('signOutBtn').addEventListener('click', function() {
+      isLoggedIn = false;
+      showLogin();
+    });
+    // Simple login/signup state
+    let isLoggedIn = false;
+    function getAccounts() {
+      return JSON.parse(localStorage.getItem('primecoAccounts') || '{}');
+    }
+    function saveAccount(user, pass, userType) {
+      const accs = getAccounts();
+      accs[user] = { pass, userType };
+      localStorage.setItem('primecoAccounts', JSON.stringify(accs));
+    }
+    function checkAccount(user, pass) {
+      const accs = getAccounts();
+      return accs[user] && accs[user].pass === pass ? accs[user] : null;
+    }
+
+    function showDashboard() {
+      document.getElementById('loginOverlay').style.display = 'none';
+      document.getElementById('sidebar').style.display = '';
+      document.getElementById('mainContent').style.display = '';
+      // Save last user for online list
+      const user = document.getElementById('loginUser').value.trim();
+      if(user) localStorage.setItem('primecoLastUser', user);
+      renderOnlineUsers();
+    }
+    function showLogin() {
+      document.getElementById('loginOverlay').style.display = 'flex';
+      document.getElementById('sidebar').style.display = 'none';
+      document.getElementById('mainContent').style.display = 'none';
+      document.getElementById('loginForm').style.display = 'flex';
+      document.getElementById('signupForm').style.display = 'none';
+      document.getElementById('loginError').textContent = '';
+      renderOnlineUsers();
+    }
+    function showSignup() {
+      document.getElementById('loginForm').style.display = 'none';
+      document.getElementById('signupForm').style.display = 'flex';
+      document.getElementById('signupError').textContent = '';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const user = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      const userType = document.getElementById('loginTypeClient').checked ? 'Client' : 'Primeco Team';
+      const acc = checkAccount(user, pass);
+      if (acc && acc.userType === userType) {
+        isLoggedIn = true;
+        showDashboard();
+        // Show user type somewhere if desired
+        document.body.setAttribute('data-user-type', userType);
+      } else {
+        document.getElementById('loginError').textContent = 'Invalid username, password, or user type.';
+      }
+    });
+    document.getElementById('showSignupBtn').addEventListener('click', showSignup);
+    document.getElementById('backToLoginBtn').addEventListener('click', showLogin);
+    document.getElementById('signupForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const user = document.getElementById('signupUser').value.trim();
+      const pass = document.getElementById('signupPass').value;
+      const userType = document.getElementById('signupTypeClient').checked ? 'Client' : 'Primeco Team';
+      if (!user || !pass) {
+        document.getElementById('signupError').textContent = 'Please enter a username and password.';
+        return;
+      }
+      const accs = getAccounts();
+      if (accs[user]) {
+        document.getElementById('signupError').textContent = 'Username already exists.';
+        return;
+      }
+      saveAccount(user, pass, userType);
+      // Auto-login after sign up
+      isLoggedIn = true;
+      showDashboard();
+      document.body.setAttribute('data-user-type', userType);
+    });
+
+  // Show login on load
+  showLogin();
+
+    const views = {
+      dashboard: `
+        <div class="card">
+          <h3>Welcome to your Dashboard</h3>
+          <p>This is a simple navy blue themed dashboard. Add your widgets, charts, or project info here.</p>
+        </div>
+        <div class="card">
+          <h3>Quick Stats</h3>
+          <ul>
+            <li>Projects: 3</li>
+            <li>Invoices: 12</li>
+            <li>Files: 8</li>
+          </ul>
+        </div>
+      `,
+      projects: `
+        <div class="card">
+          <h3>Projects</h3>
+          <ul>
+            <li>Riverside Apartments</li>
+            <li>Downtown Office</li>
+            <li>Warehouse Build</li>
+          </ul>
+        </div>
+      `,
+      accounting: `
+        <div class="card">
+          <h3>Accounting</h3>
+          <ul>
+            <li>Total Invoices: $12,000</li>
+            <li>Total Cost: $20,000</li>
+          </ul>
+        </div>
+      `,
+      documents: `
+        <div class="card">
+          <h3>Documents</h3>
+          <ul>
+            <li>Blueprint.pdf</li>
+            <li>Contract.docx</li>
+            <li>Invoice.xlsx</li>
+          </ul>
+        </div>
+      `,
+      settings: `
+        <div class="card">
+          <h3>Settings</h3>
+          <p>Change your preferences here.</p>
+        </div>
+      `
+    };
+    function showView(view) {
+      document.querySelectorAll('#sidebarNav a').forEach(a => a.classList.toggle('active', a.dataset.view === view));
+      document.getElementById('mainContent').innerHTML = views[view] || '';
+    }
+    document.querySelectorAll('#sidebarNav a').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        showView(a.dataset.view);
+      });
+    });
+    // Show default view
+    showView('dashboard');
+  </script>
+</body>
+</html>
